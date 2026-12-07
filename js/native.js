@@ -17,9 +17,17 @@ const Native = (() => {
   // タイトル画面にビルド番号を出す
   if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = window.APP_VERSION;
 
-  // EU など同意が必要な地域では「広告の設定」を開けるようにする
-  Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) $('adPrivacy').classList.remove('hidden'); });
-  $('adPrivacy').addEventListener('click', e => { e.preventDefault(); Ads.showPrivacyOptions(); });
+  // 「広告の設定」はアプリでは地域に関係なく常に出す（地域で表示が変わらないように）。
+  // 同意が必要な地域（EU など）では Google の設定画面を開き、それ以外では変更できる設定がないことを短く表示する
+  if (Ads.available) $('adPrivacy').classList.remove('hidden');
+  $('adPrivacy').addEventListener('click', async e => {
+    e.preventDefault();
+    await Ads.initDone;
+    if (Ads.privacyOptionsRequired) { Ads.showPrivacyOptions(); return; }
+    const a = $('adPrivacy');
+    a.textContent = I18N.ui('legal.adSettingsNone');
+    setTimeout(() => { a.textContent = I18N.ui('legal.adSettings'); }, 3000);
+  });
 
   // 別アプリに切り替えたら音を止め、その時点の状態をセーブしておく（裏で終了されても続きから遊べるように）
   document.addEventListener('visibilitychange', () => {

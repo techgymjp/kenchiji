@@ -21,6 +21,7 @@ const I18N = (() => {
       'title.helpTouch': '十字ボタン：移動　A：決定・しらべる　B：メニュー',
       'legal.privacy': 'プライバシーポリシー',
       'legal.adSettings': '広告の設定',
+      'legal.adSettingsNone': 'この地域では、変更できる広告の設定はありません',
       // web-only:start
       'legal.playStore': 'Android アプリ版（Google Play）',
       // web-only:end
@@ -37,6 +38,7 @@ const I18N = (() => {
       'title.helpTouch': 'D-pad: Move　A: OK / Talk　B: Menu',
       'legal.privacy': 'Privacy Policy',
       'legal.adSettings': 'Ad Settings',
+      'legal.adSettingsNone': 'No ad settings to change in your region',
       // web-only:start
       'legal.playStore': 'Android app (Google Play)',
       // web-only:end
