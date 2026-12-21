@@ -692,12 +692,15 @@ function drawBuilding(b, ox, oy) {
   }
   // 看板
   let size = 10;
-  ctx.font = `${size}px "DotGothic16", monospace`;
+  const ff = signFont();
+  ctx.direction = 'ltr';
+  ctx.textAlign = 'left';
+  ctx.font = `${size}px ${ff}`;
   const label = b.label;
   let tw = ctx.measureText(label).width;
   while (tw > w - 6 && size > 6) {
     size--;
-    ctx.font = `${size}px "DotGothic16", monospace`;
+    ctx.font = `${size}px ${ff}`;
     tw = ctx.measureText(label).width;
   }
   const sx = Math.round(x0 + (w - tw) / 2) - 2, sy = Math.round(y0 + rh / 2 - size / 2) - 2;
@@ -708,6 +711,15 @@ function drawBuilding(b, ox, oy) {
   ctx.fillStyle = '#111';
   ctx.textBaseline = 'top';
   ctx.fillText(label, sx + 2, sy + 2);
+}
+
+// 看板の文字のフォント（css の --font と同じ。言語が変わったときだけ読み直す）
+function signFont() {
+  if (signFont.lang !== I18N.lang) {
+    signFont.lang = I18N.lang;
+    signFont.v = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || '"DotGothic16", monospace';
+  }
+  return signFont.v;
 }
 
 function render(now) {
@@ -778,11 +790,12 @@ const titleMenu = document.getElementById('titleMenu');
 // startSel：最初に ▶ を置く項目（省略時は、セーブがあれば「つづきから」）
 function titleScreen(startSel) {
   const saved = loadSave();
-  // 4つめは表示言語の切り替え（いまの言語ではないほうを表示する）
+  // 4つめは表示言語の切り替え（いまの言語の名前を出し、選ぶと言語の一覧を出す）
   const items = [{ label: 'はじめから' }, { label: 'つづきから', disabled: !saved }, { label: 'あそびかた' }, { label: '' }];
   let sel = startSel !== undefined && !items[startSel].disabled ? startSel : (saved ? 1 : 0);
   const render = () => {
-    items[3].label = I18N.lang === 'ja' ? '🌐 English' : '🌐 日本語';
+    titleMenu.classList.remove('langs');
+    items[3].label = '🌐 ' + I18N.name(I18N.lang);
     titleMenu.innerHTML = items.map((o, i) =>
       `<div class="item${i === sel ? ' sel' : ''}${o.disabled ? ' dis' : ''}" data-i="${i}">${i < 3 ? tr(o.label) : o.label}</div>`).join('');
     titleMenu.querySelectorAll('.item').forEach(el => {
@@ -793,8 +806,8 @@ function titleScreen(startSel) {
     if (items[sel].disabled) { Sound.bump(); return; }
     Sound.ok();
     if (sel === 3) {
-      I18N.set(I18N.lang === 'ja' ? 'en' : 'ja');
-      render();
+      Input.release();
+      langMenu();
       return;
     }
     Input.release();
@@ -824,6 +837,40 @@ function titleScreen(startSel) {
   BGM.play('title');
   // バナーは起動してから ずっと画面の下に出しておく（2回目以降は何もしない）
   Ads.showBanner();
+}
+
+// 表示言語の一覧（3列。上下で3つずつ、左右で1つずつ動く。B ボタンでもどる）
+function langMenu() {
+  const list = I18N.list;
+  let sel = Math.max(0, list.indexOf(I18N.lang));
+  const cols = 3;
+  const render = () => {
+    titleMenu.classList.add('langs');
+    titleMenu.innerHTML = list.map((l, i) =>
+      `<div class="item${i === sel ? ' sel' : ''}" data-i="${i}" lang="${l}" dir="${RTL_LANGS.includes(l) ? 'rtl' : 'ltr'}">${I18N.name(l)}</div>`).join('');
+    titleMenu.querySelectorAll('.item').forEach(el => {
+      el.onclick = () => { sel = +el.dataset.i; choose(); };
+    });
+  };
+  const choose = () => {
+    Sound.ok();
+    Input.release();
+    I18N.set(list[sel]);
+    titleScreen(3);
+  };
+  Input.capture(k => {
+    const n = list.length;
+    if (k === 'up') sel = (sel - cols + n) % n;
+    else if (k === 'down') sel = (sel + cols) % n;
+    else if (k === 'left') sel = (sel - 1 + n) % n;
+    else if (k === 'right') sel = (sel + 1) % n;
+    else if (k === 'a') { choose(); return; }
+    else if (k === 'b') { Sound.cursor(); Input.release(); titleScreen(3); return; }
+    else return;
+    Sound.cursor();
+    render();
+  });
+  render();
 }
 
 // あそびかた（操作説明）

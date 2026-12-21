@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が Tiếng Việt のときのアプリ名 -->
+    <string name="app_name">Làm Thống Đốc!</string>
+    <string name="title_activity_main">Làm Thống Đốc!</string>
+</resources>

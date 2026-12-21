@@ -284,7 +284,7 @@ const MAP = (() => {
   };
 })();
 
-// 名前は表示言語に合わせて訳す（英語は js/i18n-en.js）
+// 名前は表示言語に合わせて訳す（訳は js/lang/<言語>.js）
 AREA_IDS.forEach(id => I18N.localize(AREAS[id], ['name']));
 I18N.localize(THEMES, Object.keys(THEMES));
 PODIUMS_DEF.forEach(p => I18N.localize(p, ['name']));

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が 한국어 のときのアプリ名 -->
+    <string name="app_name">현지사에 도전!</string>
+    <string name="title_activity_main">현지사에 도전!</string>
+</resources>

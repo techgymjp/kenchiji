@@ -19,14 +19,17 @@ npx http-server -p 8080 .
 | はなす・しらべる・決定 | Z / Enter / Space | A |
 | メニュー・キャンセル | X / Esc | B |
 
-## 表示言語（日本語 / English）
+## 表示言語（15 言語）
 
-端末やブラウザの言語が日本語なら日本語、それ以外なら英語で表示します（英語版のタイトルは「Run for Governor!」）。タイトル画面の「🌐 English / 🌐 日本語」でいつでも切り替えられ、選んだ言語は次回も使われます。
+日本語・English・Español・Português・Deutsch・Français・Italiano・한국어・繁體中文・Bahasa Indonesia・Русский・Tiếng Việt・Türkçe・ไทย・العربية に対応しています。端末やブラウザの言語に合わせて自動で選び（合う言語がなければ英語）、タイトル画面の「🌐」でいつでも切り替えられます。選んだ言語は次回も使われます。
 
-- ゲーム中の文章は日本語のままコードに書き、英語は `js/i18n-en.js` の翻訳表（日本語の文 → 英語の文）から引きます。数や名前が入る文は `tr('聴衆は {n}人ほど あつまっている。', { n })` のように `{名前}` の形で書きます（`{N}` はプレイヤー名）。
-- タイトル画面などの固定の文言と、プライバシーポリシーの URL（英語は https://techgym.jp/privacy-policy-en/ ）は `js/i18n.js` にあります。
-- 文章を追加・変更したら `node scripts/check-i18n.js` を実行してください。英語の訳がない文と、`{}` の食い違いを一覧にします。
-- Android のアプリ名も、端末が英語なら「Run for Governor!」になります（`android/app/src/main/res/values-en/strings.xml`）。
+- ゲーム中の文章は日本語のままコードに書き、ほかの言語は `js/lang/<言語>.js` の翻訳表（日本語の文 → 訳）から引きます。数や名前が入る文は `tr('聴衆は {n}人ほど あつまっている。', { n })` のように `{名前}` の形で書きます（`{N}` はプレイヤー名）。
+- タイトル画面などの固定の文言と、プライバシーポリシーの URL（日本語以外は https://techgym.jp/privacy-policy-en/ ）も `js/lang/<言語>.js` の `ui` にあります。
+- 文章を追加・変更したら `node scripts/check-i18n.js` を実行してください。言語ごとに、訳がない文と `{}` の食い違いを一覧にします。
+- アラビア語は右から左に表示します（`html[dir="rtl"]`。十字ボタンなどの並びはそのまま）。
+- DotGothic16 にない文字を使う言語（韓国語・繁体字・タイ語・アラビア語・ベトナム語・トルコ語）と、キリル文字が全角幅になるロシア語は、使う文字だけに絞った Noto フォント（`css/fonts/*-sub.woff2`）で表示します。訳を変えたら `python3 scripts/subset-fonts.py` で作り直してください。
+- Android のアプリ名も端末の言語に合わせます（`android/app/src/main/res/values-<言語>/strings.xml`。合う言語がなければ英語の「Run for Governor!」）。
+- 宗教を連想させる表現は訳に使いません（神社は「幸運の丘」、おみくじは「運だめし」などにしています）。
 
 ## ゲームの流れ
 
@@ -154,7 +157,7 @@ npm run android:open   # Android Studio で開く
    （ストア掲載情報・スクリーンショット・プライバシーポリシー・コンテンツのレーティングなどの入力が必要です。
    広告を入れているので「広告を含む」の申告、データセーフティでの広告 ID の申告も必要です）
 
-ストアに載せる画像（アイコン・フィーチャーグラフィック・日英のスクリーンショット）と掲載文の下書きは `docs/store/` にあります（`docs/store/listing.md`）。
+ストアに載せる画像（アイコン・フィーチャーグラフィック・日英のスクリーンショット）と掲載文の下書きは `docs/store/` にあります（`docs/store/listing.md`）。Google Play 用の 15 言語の画像は `docs/store/play/<ロケール>/`（`screenshots/1.jpg`〜`6.jpg` は 1920×1080、`feature-graphic.png` は 1024×500）です。
 
 バージョン番号（versionCode）は Actions の実行回数が自動で使われます。表示用のバージョン名は `package.json` の `version` で、タイトル画面の右下に表示されます。
 
@@ -202,13 +205,13 @@ js/bgm.js       ファミコン風BGM（曲データとシーケンサー）
 js/events.js    団体・演説・ランダムイベント・遅延イベント・予定イベント・施設
 js/election.js  支持率モデル・世論調査・開票速報・エンディング
 js/engine.js    ゲーム状態・移動・描画・1日の流れ・タイトル
-js/i18n.js      表示言語の切り替えと、画面の固定文言（日本語 / 英語）
-js/i18n-en.js   英語の翻訳表（日本語の文 → 英語の文）
+js/i18n.js      表示言語の切り替え・数やお金の書き方
+js/lang/        言語ごとの文言（画面の固定文言と、日本語の文 → 訳 の表）
 js/native.js    Android アプリとの連携（戻るボタン・アプリ切替・シェア・バージョン表示）
 js/ads.js       Google AdMob 広告（Android アプリのみ）
 js/ads-config.js  広告のモード（test / production。ビルド時に生成）
 js/build-info.js  タイトル画面に出すバージョン（ビルド時に生成）
-css/fonts/      DotGothic16 フォント（SIL OFL 1.1）
+css/fonts/      DotGothic16 フォントと、言語用に絞った Noto フォント（どれも SIL OFL 1.1）
 assets/         アイコンと起動画面の元画像
 android/        Android アプリのプロジェクト（Capacitor）
 ios/            iOS アプリのプロジェクト（Capacitor・Xcode）

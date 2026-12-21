@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が Türkçe のときのアプリ名 -->
+    <string name="app_name">Vali Ol!</string>
+    <string name="title_activity_main">Vali Ol!</string>
+</resources>

@@ -16,17 +16,18 @@ const INITIAL_SUPPORT = {
 };
 
 function candName(k) { return k === 'p' ? G.name : RIVALS[k].name; }
-// 名字（日本語は先頭、英語は末尾の語）
+// 名字（日本語・中国語・韓国語・ロシア語・タイ語の訳は名字が先、ほかの言語は名字が後）
 function candShort(k) {
   if (k !== 'p') return RIVALS[k].short;
   const w = G.name.split(/\s|　/).filter(Boolean);
-  return (I18N.lang === 'en' ? w[w.length - 1] : w[0]) || G.name;
+  return (['ja', 'zh-TW', 'ko', 'ru', 'th'].includes(I18N.lang) ? w[0] : w[w.length - 1]) || G.name;
 }
 
 // 開票速報の時刻
 function clockStr(hh, mm) {
   const m = String(mm).padStart(2, '0');
   if (I18N.lang === 'en') return `${hh % 12 || 12}:${m} ${hh % 24 < 12 ? 'AM' : 'PM'}`;
+  if (I18N.lang !== 'ja') return `${hh % 24}:${m}`;
   return `${hh >= 24 ? '午前' + (hh - 24) : '午後' + (hh - 12)}時${m}分`;
 }
 function candCls(k) { return k === 'p' ? 'c-p' : RIVALS[k].cls; }
@@ -84,7 +85,7 @@ function situationHtml() {
     const t = sh.p + sh.g + sh.a;
     sh.p /= t; sh.g /= t; sh.a /= t;
     const top = Math.max(sh.g, sh.a);
-    const voters = I18N.lang === 'en' ? (AREAS[id].voters / 1000).toFixed(0) + 'k' : (AREAS[id].voters / 10000).toFixed(0) + '万';
+    const voters = I18N.lang !== 'ja' ? (AREAS[id].voters / 1000).toFixed(0) + 'k' : (AREAS[id].voters / 10000).toFixed(0) + '万';
     h += `<p>${tr('{a}（有権者 {v}人）', { a: AREAS[id].name, v: voters })}　${label(sh.p - top)}</p>${barHtml(sh)}`;
   });
   const ov = overallShare();
@@ -284,7 +285,7 @@ async function ending(R) {
   h += `</table><p>${tr('投票率 {t}%', { t: (R.turnout * 100).toFixed(1) })}</p>`;
   h += `<h3>${tr('選挙戦の 記録')}</h3>`;
   h += `<p>${tr('最終知名度 {f}　／　貼ったポスター {b}/{t}か所　／　残り資金 {m}', { f: Math.round(G.fame), b: Object.keys(G.boards).length, t: MAP.boards.length, m: fmtMoney(G.money) })}</p>`;
-  h += `<p>${tr('推薦団体：{o}', { o: endorsed.length ? endorsed.join(I18N.lang === 'en' ? ', ' : '、') : tr('なし') })}</p>`;
+  h += `<p>${tr('推薦団体：{o}', { o: endorsed.length ? listJoin(endorsed) : tr('なし') })}</p>`;
   if (G.log.length) h += '<p>' + G.log.map(l => '・' + logLine(l)).join('<br>') + '</p>';
   await UI.showPanel(h);
   try { localStorage.removeItem('kenchiji_save'); } catch (e) { /* ignore */ }

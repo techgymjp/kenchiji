@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が Português のときのアプリ名 -->
+    <string name="app_name">Candidato a Governador!</string>
+    <string name="title_activity_main">Candidato a Governador!</string>
+</resources>

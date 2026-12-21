@@ -91,3 +91,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+----
+NotoSans*-sub.woff2 (Noto Sans / Noto Sans KR / Noto Sans TC / Noto Sans Thai / Noto Sans Arabic, subset)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts)
+These fonts are also licensed under the SIL Open Font License, Version 1.1 (same terms as above).

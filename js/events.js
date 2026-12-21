@@ -1241,6 +1241,6 @@ async function staffAdvice(X) {
   await X.say('スタッフ「そうですね…」', ...tips.slice(0, 4));
 }
 
-// 名前や見出しは表示言語に合わせて訳す（英語は js/i18n-en.js）
+// 名前や見出しは表示言語に合わせて訳す（訳は js/lang/<言語>.js）
 Object.values(ORGS).forEach(o => I18N.localize(o, ['name', 'boss']));
 SCHEDULE.forEach(s => I18N.localize(s, ['title']));

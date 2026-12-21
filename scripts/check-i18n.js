@@ -1,16 +1,16 @@
-// 英語の翻訳表（js/i18n-en.js）に入っていない日本語の文を探す
-//   node scripts/check-i18n.js          … 訳がない文の一覧（なければ OK）
-//   node scripts/check-i18n.js --json   … 訳がない文を JSON で出す（翻訳作業用）
+// 各言語の翻訳表（js/lang/<言語>.js）に入っていない日本語の文を探す
+//   node scripts/check-i18n.js               … 全言語の、訳がない文の一覧（なければ OK）
+//   node scripts/check-i18n.js --json [言語] … 訳がない文を JSON で出す（翻訳作業用。言語を省くと en）
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-// i18n.js は画面の固定文言の表（日本語と英語の両方を持つ）なので対象外
+// i18n.js と js/lang/ は対象外
 const FILES = ['map.js', 'ui.js', 'native.js', 'events.js', 'election.js', 'engine.js'];
 const JA = /[ぁ-ヺ㐀-鿿]/;
 // 日本語でだけ使う文（英語では別の処理で表示する）
-const JA_ONLY = new Set(['午前', '午後', '時', '分', '万', '万円', '🌐 日本語', '看板:']);
+const JA_ONLY = new Set(['午前', '午後', '時', '分', '万', '万円', '看板:']);
 
 // 文字列リテラルとテンプレートの文字部分を取り出す（${...} の中も調べる）
 function scan(src, out) {
@@ -62,32 +62,51 @@ function scan(src, out) {
   return out;
 }
 
-const ctx = {};
-vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'i18n-en.js'), 'utf8') + '\nthis.EN = EN;', ctx);
-const EN = ctx.EN;
+// 全言語の表を読む
+const LANG_DIR = path.join(root, 'js', 'lang');
+const sandbox = { window: {} };
+vm.createContext(sandbox);
+for (const f of fs.readdirSync(LANG_DIR).filter(f => f.endsWith('.js')).sort()) {
+  vm.runInContext(fs.readFileSync(path.join(LANG_DIR, f), 'utf8'), sandbox);
+}
+const LANGS = sandbox.window.LANGS;
+const codes = Object.keys(LANGS).filter(l => l !== 'ja');
 
-const missing = [];
 const seen = new Set();
+const where = {};
 for (const f of FILES) {
   for (const s of scan(fs.readFileSync(path.join(root, 'js', f), 'utf8'), [])) {
     if (!JA.test(s) || JA_ONLY.has(s) || seen.has(s)) continue;
     seen.add(s);
-    if (!Object.prototype.hasOwnProperty.call(EN, s)) missing.push({ file: f, text: s });
+    where[s] = f;
   }
 }
+// 看板用の短い訳（'看板:…'）など、英語の表にだけある追加の項目も各言語で調べる
+const extra = Object.keys(LANGS.en.dict).filter(k => !seen.has(k));
+const keys = s => (s.match(/\{\w+\}/g) || []).sort().join(',');
 
-// 翻訳の {名前} が日本語と同じかも確かめる
-const bad = [];
-for (const [ja, en] of Object.entries(EN)) {
-  const keys = s => (s.match(/\{\w+\}/g) || []).sort().join(',');
-  if (keys(ja) !== keys(en)) bad.push({ ja, en });
+const report = {};
+for (const l of codes) {
+  const d = LANGS[l].dict;
+  const has = k => Object.prototype.hasOwnProperty.call(d, k);
+  const missing = [...seen, ...extra].filter(s => !has(s));
+  const bad = Object.entries(d).filter(([ja, t]) => keys(ja) !== keys(t));
+  const uiMissing = Object.keys(LANGS.ja.ui).filter(k => k !== 'url.privacy' && !LANGS[l].ui[k]);
+  report[l] = { missing, bad, uiMissing };
 }
 
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify(missing.map(m => m.text), null, 1));
+  const l = process.argv[process.argv.indexOf('--json') + 1] || 'en';
+  console.log(JSON.stringify(report[l].missing, null, 1));
 } else {
-  missing.forEach(m => console.log(`訳なし ${m.file}: ${m.text.replace(/\n/g, '\\n')}`));
-  bad.forEach(b => console.log(`{} が一致しない: ${b.ja} → ${b.en}`));
-  console.log(`日本語の文 ${seen.size} 件 / 訳なし ${missing.length} 件 / {} の不一致 ${bad.length} 件`);
-  process.exitCode = missing.length || bad.length ? 1 : 0;
+  let n = 0;
+  for (const l of codes) {
+    const r = report[l];
+    r.missing.forEach(m => console.log(`[${l}] 訳なし ${where[m] || ''}: ${m.replace(/\n/g, '\\n')}`));
+    r.bad.forEach(([ja, t]) => console.log(`[${l}] {} が一致しない: ${ja} → ${t}`));
+    r.uiMissing.forEach(k => console.log(`[${l}] 画面の文言なし: ${k}`));
+    n += r.missing.length + r.bad.length + r.uiMissing.length;
+  }
+  console.log(`日本語の文 ${seen.size} 件 / 言語 ${codes.length + 1}（${['ja', ...codes].join(', ')}）/ 問題 ${n} 件`);
+  process.exitCode = n ? 1 : 0;
 }

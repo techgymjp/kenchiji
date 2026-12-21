@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が 繁體中文 のときのアプリ名 -->
+    <string name="app_name">競選縣長！</string>
+    <string name="title_activity_main">競選縣長！</string>
+</resources>

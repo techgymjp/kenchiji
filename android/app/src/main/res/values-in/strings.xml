@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が Bahasa Indonesia のときのアプリ名 -->
+    <string name="app_name">Jadi Gubernur!</string>
+    <string name="title_activity_main">Jadi Gubernur!</string>
+</resources>

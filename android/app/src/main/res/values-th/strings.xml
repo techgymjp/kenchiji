@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が ไทย のときのアプリ名 -->
+    <string name="app_name">ลงสมัครผู้ว่าฯ!</string>
+    <string name="title_activity_main">ลงสมัครผู้ว่าฯ!</string>
+</resources>

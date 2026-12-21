@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">県知事になろう</string>
-    <string name="title_activity_main">県知事になろう</string>
+    <!-- アプリ名（端末の言語に合う values-xx がないときは英語。日本語は values-ja） -->
+    <string name="app_name">Run for Governor!</string>
+    <string name="title_activity_main">Run for Governor!</string>
     <string name="package_name">jp.techgym.kenchiji</string>
     <string name="custom_url_scheme">jp.techgym.kenchiji</string>
     <!-- AdMob のアプリ ID（県知事になろう） -->

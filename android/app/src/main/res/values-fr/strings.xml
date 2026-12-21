@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が Français のときのアプリ名 -->
+    <string name="app_name">Deviens gouverneur !</string>
+    <string name="title_activity_main">Deviens gouverneur !</string>
+</resources>

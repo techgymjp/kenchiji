@@ -16,15 +16,25 @@
   src: url("fonts/DotGothic16-Regular.ttf") format("truetype");
   font-display: swap;
 }
+/* DotGothic16 にない文字の言語用（韓国語・中国語（繁体字）・タイ語・アラビア語・ベトナム語・トルコ語。ロシア語はキリル文字が全角幅になるため）。
+   使う文字だけに絞った Noto フォント（scripts/subset-fonts.py で作る） */
+@font-face { font-family: "NotoKR"; src: url("fonts/NotoSansKR-sub.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "NotoTC"; src: url("fonts/NotoSansTC-sub.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "NotoThai"; src: url("fonts/NotoSansThai-sub.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "NotoArabic"; src: url("fonts/NotoSansArabic-sub.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "NotoLatin"; src: url("fonts/NotoSans-sub.woff2") format("woff2"); font-display: swap; }
 
 * { box-sizing: border-box; }
+
+/* 文字のフォント（言語ごとの指定は下の html[lang] で上書きする） */
+:root { --font: "DotGothic16", "NotoLatin", "NotoKR", "NotoTC", "NotoThai", "NotoArabic", "MS Gothic", "Osaka-Mono", monospace; }
 
 html, body {
   margin: 0;
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: "DotGothic16", "MS Gothic", "Osaka-Mono", monospace;
+  font-family: var(--font);
   overflow: hidden;
   -webkit-user-select: none;
   user-select: none;
@@ -118,12 +128,13 @@ html, body {
   max-width: calc(70 * var(--u));
   max-height: calc(60 * var(--u));
   overflow-y: auto;
-  padding: calc(1.2 * var(--u)) calc(2.2 * var(--u)) calc(1.2 * var(--u)) calc(1.2 * var(--u));
+  padding: calc(1.2 * var(--u));
+  padding-inline-end: calc(2.2 * var(--u));
 }
 #choice.left { right: auto; left: calc(2 * var(--u)); }
 #choice.top { bottom: auto; top: calc(2 * var(--u)); }
 #choice .item {
-  padding-left: calc(3.4 * var(--u));
+  padding-inline-start: calc(3.4 * var(--u));
   position: relative;
   cursor: pointer;
   white-space: nowrap;
@@ -131,7 +142,7 @@ html, body {
 #choice .item.sel::before {
   content: "▶";
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   animation: blink 0.8s steps(2) infinite;
 }
 #choice .item.dis { color: #888; }
@@ -151,7 +162,7 @@ html, body {
 #panel h3 { font-size: calc(3 * var(--u)); margin: calc(2 * var(--u)) 0 calc(0.8 * var(--u)); color: var(--accent); font-weight: normal; }
 #panel p { margin: calc(0.6 * var(--u)) 0; }
 #panel table { border-collapse: collapse; width: 100%; }
-#panel td, #panel th { padding: calc(0.3 * var(--u)) calc(1 * var(--u)); text-align: left; font-weight: normal; }
+#panel td, #panel th { padding: calc(0.3 * var(--u)) calc(1 * var(--u)); text-align: start; font-weight: normal; }
 #panel .close { text-align: center; margin-top: calc(2 * var(--u)); color: #aaa; font-size: calc(2.4 * var(--u)); }
 #panel .news {
   border: calc(0.3 * var(--u)) solid #ccc;
@@ -231,11 +242,13 @@ html, body {
 #titleMenu {
   position: relative;
   display: inline-block;
-  text-align: left;
+  text-align: start;
   min-width: calc(34 * var(--u));
 }
-#titleMenu .item { padding-left: calc(3.4 * var(--u)); position: relative; cursor: pointer; }
-#titleMenu .item.sel::before { content: "▶"; position: absolute; left: 0; animation: blink 0.8s steps(2) infinite; }
+#titleMenu .item { padding-inline-start: calc(3.4 * var(--u)); position: relative; cursor: pointer; }
+#titleMenu .item.sel::before { content: "▶"; position: absolute; inset-inline-start: 0; animation: blink 0.8s steps(2) infinite; }
+/* 表示言語の一覧（3列） */
+#titleMenu.langs { display: inline-grid; grid-template-columns: repeat(3, auto); column-gap: calc(3 * var(--u)); font-size: calc(2.6 * var(--u)); line-height: 1.6; }
 #titleMenu .item.dis { color: #777; }
 #titleMenu input {
   font: inherit;
@@ -326,6 +339,25 @@ body.land .title-desc { margin-bottom: calc(1.5 * var(--u)); }
 #pad .ab .a { background: #8a1f1f; margin-bottom: 30px; }
 #pad .ab .b { background: #1f3a8a; }
 
-/* 英語は文が長いので、選択肢は折り返す */
-html[lang="en"] #choice .item { white-space: normal; }
-html[lang="en"] #title h1 { font-size: calc(9 * var(--u)); letter-spacing: calc(0.3 * var(--u)); }
+/* 日本語以外は文が長いので、選択肢は折り返す */
+html:not([lang="ja"]) #choice .item { white-space: normal; }
+html:not([lang="ja"]) #title h1 { font-size: calc(9 * var(--u)); letter-spacing: calc(0.3 * var(--u)); }
+
+/* 言語ごとのフォント（DotGothic16 にない文字の言語と、ロシア語は Noto を先に使う） */
+html[lang="ko"] { --font: "NotoKR", "DotGothic16", sans-serif; }
+html[lang="zh-TW"] { --font: "NotoTC", "DotGothic16", sans-serif; }
+html[lang="th"] { --font: "NotoThai", "NotoLatin", "DotGothic16", sans-serif; }
+html[lang="ar"] { --font: "NotoArabic", "NotoLatin", "DotGothic16", sans-serif; }
+html[lang="vi"], html[lang="tr"], html[lang="ru"] { --font: "NotoLatin", "DotGothic16", sans-serif; }
+/* 言語の一覧は、それぞれの言語のフォントで出す */
+#titleMenu .item[lang="ko"] { font-family: "NotoKR", sans-serif; }
+#titleMenu .item[lang="zh-TW"] { font-family: "NotoTC", sans-serif; }
+#titleMenu .item[lang="th"] { font-family: "NotoThai", sans-serif; }
+#titleMenu .item[lang="ar"] { font-family: "NotoArabic", sans-serif; }
+#titleMenu .item[lang="vi"], #titleMenu .item[lang="tr"], #titleMenu .item[lang="ru"] { font-family: "NotoLatin", sans-serif; }
+
+/* 右から左に書く言語（アラビア語）。▶ は ◀ にする。十字ボタンなどの並びはそのまま */
+html[dir="rtl"] #choice .item.sel::before, html[dir="rtl"] #titleMenu .item.sel::before { content: "◀"; }
+html[dir="rtl"] #game, html[dir="rtl"] #buildInfo { direction: ltr; }
+html[dir="rtl"] #screen { direction: rtl; }
+html[dir="rtl"] #msgNext { right: auto; left: calc(2 * var(--u)); }
