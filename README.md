@@ -179,14 +179,19 @@ Android 版と同じ Capacitor のプロジェクトに `ios/` を足して作�
 Web 版のタイトル画面と「あそびかた」には、Android アプリ版（Google Play）へのリンクがあります。これはアプリには**入れません**（アプリの中で隠すのではなく、バンドルから取り除く）。App Store の審査で、他社ストアへのリンクや「アプリでだけ隠す処理」が見つかると、審査中に隠した機能（Guideline 5.6）と見なされることがあるためです。
 
 - Web 版だけの部分は目印で囲む。HTML は `<!-- web-only -->` … `<!-- /web-only -->`、JS は `// web-only:start` … `// web-only:end`
-- `npm run build`：Web 版（Vercel）。目印の中も含めてそのままコピーする
+- `npm run build`：Web 版（GitHub Pages）。目印の中も含めてそのままコピーする
 - `npm run build:app`：アプリ用（`APP_BUILD=1`）。目印の範囲を取り除き、`play.google.com` や「Google Play」が残っていたらビルドを止める
 - `android:sync` / `ios:sync` / `ios:release` と GitHub Actions のアプリのビルドは `build:app` を使う
 - 端末・日付・地域などで機能を出し分ける処理は、アプリには入れない
 
-## Web 版の公開（Vercel）
+## Web 版の公開（GitHub Pages）
 
-`package.json` があるため、Vercel はビルドが必要なプロジェクトと判断します。`vercel.json` で `npm run build`（Web 版のビルド）と出力先 `www` を指定しています。
+Web 版は GitHub Pages で公開しています：https://techgymjp.github.io/kenchiji/
+
+- `.github/workflows/pages.yml` が、既定ブランチに Web のファイル（`index.html`・`css`・`js` など）の変更が入ったときに `npm run build` 相当（`node scripts/build-web.js`）で `www` を作り、Pages に出します。Actions の画面から手動でも実行できます。
+- リポジトリの Settings → Pages の「Source」は「GitHub Actions」にしておきます。
+- 結果のシェアの共有文には、全言語で `#techgym` とこの URL が付きます（`js/election.js` の `SHARE_URL`）。
+- 以前の Vercel のプロジェクト（`vercel.json`）は、Google Play・AdMob に登録した URL のために残しています。消さないでください。
 
 ## ライセンス
 

@@ -15,6 +15,9 @@ const INITIAL_SUPPORT = {
   sakura:   { p: 14, g: 42, a: 40 },
 };
 
+// 結果のシェアに付ける Web 版の URL（GitHub Pages）
+const SHARE_URL = 'https://techgymjp.github.io/kenchiji/';
+
 function candName(k) { return k === 'p' ? G.name : RIVALS[k].name; }
 // 名字（日本語・中国語・韓国語・ロシア語・タイ語の訳は名字が先、ほかの言語は名字が後）
 function candShort(k) {
@@ -289,9 +292,10 @@ async function ending(R) {
   if (G.log.length) h += '<p>' + G.log.map(l => '・' + logLine(l)).join('<br>') + '</p>';
   await UI.showPanel(h);
   try { localStorage.removeItem('kenchiji_save'); } catch (e) { /* ignore */ }
-  const text = win
+  // 共有文：結果の文に #techgym と Web 版（GitHub Pages）の URL を付ける（全言語共通）
+  const text = (win
     ? tr('「県知事になろう」で ひなた県知事に 当選しました！ 得票率 {p}%　称号「{r}」 #県知事になろう', { p: pct('p'), r: rank })
-    : tr('「県知事になろう」で ひなた県知事選に 挑戦… {n}位（得票率 {p}%）　称号「{r}」 #県知事になろう', { n: R.order.indexOf('p') + 1, p: pct('p'), r: rank });
+    : tr('「県知事になろう」で ひなた県知事選に 挑戦… {n}位（得票率 {p}%）　称号「{r}」 #県知事になろう', { n: R.order.indexOf('p') + 1, p: pct('p'), r: rank })) + ' #techgym\n' + SHARE_URL;
   while (true) {
     const c = await UI.ask('おつかれさまでした！', ['タイトルに もどる', '結果を シェアする']);
     if (c === 0) break;
