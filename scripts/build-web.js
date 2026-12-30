@@ -1,5 +1,5 @@
 // Web ファイルを www/ にコピーする（Web 版の公開と、Android / iOS アプリへの同梱に使う）
-//   npm run build      … Web 版（Vercel）
+//   npm run build      … Web 版（GitHub Pages）
 //   npm run build:app  … アプリ用（APP_BUILD=1）。Web 版だけの部分を取り除く
 const fs = require('fs');
 const path = require('path');
@@ -11,6 +11,8 @@ for (const item of ['index.html', 'css', 'js']) {
   const src = path.join(root, item);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(out, item), { recursive: true });
 }
+// SNS でシェアしたときの画像（OGP）。Web 版だけに入れる
+if (process.env.APP_BUILD !== '1') fs.copyFileSync(path.join(root, 'ogp.jpg'), path.join(out, 'ogp.jpg'));
 // アプリ用のビルドでは、Web 版だけの部分（Google Play へのリンクなど）を取り除く。
 // アプリで「隠す」のではなくバンドルに入れないことで、App Store の審査で隠し機能と見なされないようにする。
 //   HTML：<!-- web-only --> … <!-- /web-only -->   JS：// web-only:start … // web-only:end
